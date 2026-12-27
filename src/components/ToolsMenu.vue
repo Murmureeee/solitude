@@ -72,7 +72,6 @@ useEventListener(window, 'keydown', (event) => {
     >
       <X v-if="open" aria-hidden="true" />
       <Menu v-else aria-hidden="true" />
-      <span>{{ en ? 'Menu' : '菜单' }}</span>
     </button>
     <div v-if="open" class="tools-popover" role="menu" :aria-label="en ? 'Menu' : '菜单'">
       <div v-for="group in groups" :key="group.title" class="tools-group">
@@ -103,31 +102,22 @@ useEventListener(window, 'keydown', (event) => {
 }
 .tools-trigger {
   display: inline-flex;
+  width: 40px;
+  height: 40px;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
   color: var(--white);
-  background: rgb(12 25 45 / 65%);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
   flex: none;
-  backdrop-filter: blur(12px);
-  transition:
-    background 0.2s,
-    border-color 0.2s;
+  transition: background 0.25s;
 }
-.tools-trigger:hover,
-.tools-trigger[aria-expanded='true'] {
-  background: rgb(30 53 82 / 85%);
-  border-color: #a9cdf866;
+.tools-trigger:hover {
+  background: rgb(255 255 255 / 10%);
 }
 .tools-trigger svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 .tools-popover {
   position: absolute;
@@ -186,14 +176,6 @@ useEventListener(window, 'keydown', (event) => {
   font-size: 11px;
 }
 @media (max-width: 740px) {
-  .tools-trigger {
-    width: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-  .tools-trigger span {
-    display: none;
-  }
   .tools-popover {
     position: fixed;
     top: 74px;
