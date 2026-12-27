@@ -33,30 +33,55 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <div v-if="menu" class="veil" @click="menu = false"></div>
-  <header :class="{ floating, menu }" @keydown.esc="menu = false">
-    <div class="wide bar">
+  <div
+    v-if="menu"
+    class="fixed inset-0 z-9 hidden bg-[rgb(2_10_23/45%)] max-[740px]:block"
+    @click="menu = false"
+  ></div>
+  <header
+    class="fixed inset-x-0 top-0 z-10 text-white transition-[background,backdrop-filter] duration-350"
+    :class="
+      (floating || menu) &&
+      'bg-[rgb(6_14_28/82%)] backdrop-blur-[22px] shadow-[0_1px_rgb(255_255_255/6%)]'
+    "
+    @keydown.esc="menu = false"
+  >
+    <div
+      class="wide grid h-[clamp(80px,10.6vh,112px)] grid-cols-[1fr_auto_1fr] items-center transition-[height] duration-400 ease-(--ease) max-[740px]:h-17.5 max-[740px]:grid-cols-[1fr_auto]"
+      :class="[
+        floating && 'h-17.5',
+        menu && 'max-[740px]:h-auto max-[740px]:grid-rows-[70px_auto]',
+      ]"
+    >
       <BrandLink @click="menu = false" />
-      <nav id="nav" :aria-label="en ? 'Main' : '主导航'">
+      <nav
+        id="nav"
+        class="flex items-center gap-[clamp(30px,3.35vw,64px)] max-[900px]:gap-5.5 max-[740px]:order-3 max-[740px]:col-span-full max-[740px]:hidden max-[740px]:flex-col max-[740px]:items-stretch max-[740px]:gap-1 max-[740px]:py-2 max-[740px]:pb-5.5"
+        :class="menu && 'max-[740px]:flex'"
+        :aria-label="en ? 'Main' : '主导航'"
+      >
         <RouterLink
           v-for="item in navigation"
           :key="item.id"
           :to="{ name: item.id }"
+          class="site-nav-link relative px-0.5 py-3 text-[15px] font-medium tracking-[0.04em] text-[rgb(240_245_255/78%)] transition-colors duration-250 hover:text-white data-current:text-white"
           :data-current="item.id === current || undefined"
           @click="menu = false"
           >{{ en ? item.en : item.zh }}</RouterLink
         >
       </nav>
-      <div class="actions">
-        <span class="group-divider" aria-hidden="true"></span>
-        <div class="utility-group">
+      <div
+        class="flex items-center justify-self-end gap-2.5 max-[900px]:gap-1.75 max-[740px]:gap-0.5 max-[340px]:gap-0"
+      >
+        <span class="h-6 w-px bg-[#ffffff2b] max-[740px]:hidden" aria-hidden="true"></span>
+        <div class="flex items-center gap-1">
           <ToolsMenu :en @select="(id) => emit('menu', id)" />
           <SoundButton :en :on="sound" @toggle="$emit('audio')" />
         </div>
-        <span class="divider"></span>
-        <div class="meta-group">
+        <span class="h-6 w-px bg-[#ffffff52] max-[740px]:hidden"></span>
+        <div class="flex items-center gap-1.25">
           <button
-            class="language"
+            class="grid h-10 w-9 place-items-center text-[15px] font-[550] max-[340px]:w-7.5"
             :aria-label="en ? '切换到中文' : 'EN · Switch to English'"
             @click="$emit('language')"
           >
@@ -64,184 +89,15 @@ onUnmounted(() => {
           </button>
         </div>
         <button
-          class="hamburger"
+          class="hidden -mr-1.75 h-10 w-9 place-items-center max-[340px]:w-7.5 max-[740px]:grid"
           :aria-label="en ? 'Menu' : '菜单'"
           :aria-expanded="menu"
           aria-controls="nav"
           @click="menu = !menu"
         >
-          <X v-if="menu" /><Menu v-else />
+          <X v-if="menu" class="h-5.5 w-5.5" /><Menu v-else class="h-5.5 w-5.5" />
         </button>
       </div>
     </div>
   </header>
 </template>
-<style scoped>
-header {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 10;
-  color: white;
-  transition:
-    background 0.35s,
-    backdrop-filter 0.4s;
-}
-.bar {
-  height: clamp(80px, 10.6vh, 112px);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  transition: height 0.4s var(--ease);
-}
-.floating,
-.menu {
-  background: rgb(6 14 28 / 82%);
-  backdrop-filter: blur(22px);
-  box-shadow: 0 1px rgb(255 255 255 / 6%);
-}
-.floating .bar {
-  height: 70px;
-}
-nav,
-.actions {
-  display: flex;
-  align-items: center;
-}
-nav {
-  gap: clamp(30px, 3.35vw, 64px);
-}
-nav a {
-  position: relative;
-  padding: 12px 2px;
-  font-size: 15px;
-  letter-spacing: 0.04em;
-  font-weight: 500;
-  color: rgb(240 245 255 / 78%);
-  transition: color 0.25s;
-}
-nav a:hover,
-nav a[data-current] {
-  color: white;
-}
-nav a::after {
-  position: absolute;
-  left: 50%;
-  bottom: 1px;
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: white;
-  transform: translateX(-50%) scale(0);
-  transition: transform 0.3s var(--ease);
-}
-nav a[data-current]::after {
-  transform: translateX(-50%);
-  box-shadow: 0 0 8px #bbdcff;
-}
-.actions {
-  justify-self: end;
-  gap: 10px;
-}
-.utility-group,
-.meta-group {
-  display: flex;
-  align-items: center;
-}
-.utility-group {
-  gap: 4px;
-}
-.meta-group {
-  gap: 5px;
-}
-.group-divider {
-  width: 1px;
-  height: 24px;
-  background: #ffffff2b;
-}
-.divider {
-  width: 1px;
-  height: 24px;
-  background: #ffffff52;
-}
-.language,
-.hamburger {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 40px;
-  font-weight: 550;
-  font-size: 15px;
-}
-.hamburger,
-.veil {
-  display: none;
-}
-@media (max-width: 900px) {
-  .actions {
-    gap: 7px;
-  }
-  nav {
-    gap: 22px;
-  }
-}
-@media (max-width: 740px) {
-  .veil {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 9;
-    background: rgb(2 10 23 / 45%);
-  }
-  .bar,
-  .floating .bar {
-    height: 70px;
-    grid-template-columns: 1fr auto;
-  }
-  .hamburger {
-    display: grid;
-    margin-right: -7px;
-  }
-  .hamburger svg {
-    width: 22px;
-    height: 22px;
-  }
-  .actions {
-    gap: 2px;
-  }
-  .group-divider,
-  .divider {
-    display: none;
-  }
-  nav {
-    display: none;
-    grid-column: 1/-1;
-    order: 3;
-    flex-direction: column;
-    gap: 4px;
-    align-items: stretch;
-    padding: 8px 0 22px;
-  }
-  .menu nav {
-    display: flex;
-  }
-  .menu .bar {
-    height: auto;
-    grid-template-rows: 70px auto;
-  }
-  nav a[data-current]::after {
-    left: auto;
-    right: 8px;
-    bottom: 50%;
-  }
-}
-@media (max-width: 340px) {
-  .actions {
-    gap: 0;
-  }
-  .language,
-  .hamburger {
-    width: 30px;
-  }
-}
-</style>

@@ -9,8 +9,8 @@ const groups = computed(() => [...new Set(resources.map((resource) => resource.g
 </script>
 
 <template>
-  <div class="resources">
-    <p class="intro text-mist leading-7">
+  <div class="text-white">
+    <p class="mb-6 max-w-162.5 text-mist leading-7">
       {{
         en
           ? 'A small reference shelf for the tools I use, the systems I build and the questions I keep returning to.'
@@ -18,11 +18,17 @@ const groups = computed(() => [...new Set(resources.map((resource) => resource.g
       }}
     </p>
 
-    <div class="resource-tabs" role="tablist" :aria-label="en ? 'Resources' : '资源分类'">
+    <div
+      class="tabs tabs-border mb-5.5 gap-5.5 border-hairline"
+      role="tablist"
+      :aria-label="en ? 'Resources' : '资源分类'"
+    >
       <button
         type="button"
         role="tab"
         :aria-selected="active === 'notes'"
+        class="tab inline-flex min-h-10.75 items-center gap-2 border-b-2 border-transparent px-0 text-sm text-mist transition-colors"
+        :class="active === 'notes' && 'border-ice text-white'"
         @click="active = 'notes'"
       >
         <BookOpen :size="16" aria-hidden="true" />{{ en ? 'Notes' : '笔记' }}
@@ -31,136 +37,54 @@ const groups = computed(() => [...new Set(resources.map((resource) => resource.g
         type="button"
         role="tab"
         :aria-selected="active === 'stack'"
+        class="tab inline-flex min-h-10.75 items-center gap-2 border-b-2 border-transparent px-0 text-sm text-mist transition-colors"
+        :class="active === 'stack' && 'border-ice text-white'"
         @click="active = 'stack'"
       >
         <ExternalLink :size="16" aria-hidden="true" />{{ en ? 'Stack & docs' : '技术栈与文档' }}
       </button>
     </div>
 
-    <div v-if="active === 'notes'" class="notes" role="tabpanel">
-      <article v-for="note in notes" :key="note.title.en" class="note">
-        <div class="note-meta">
+    <div
+      v-if="active === 'notes'"
+      class="grid gap-px overflow-hidden rounded-[14px] border border-hairline bg-hairline"
+      role="tabpanel"
+    >
+      <article v-for="note in notes" :key="note.title.en" class="bg-panel p-5.5">
+        <div class="text-xs uppercase tracking-[0.06em] text-ice">
           {{ en ? note.category.en : note.category.zh }} · {{ note.date }}
         </div>
-        <h3>{{ en ? note.title.en : note.title.zh }}</h3>
+        <h3 class="mt-2 mb-1.75 text-lg font-semibold">
+          {{ en ? note.title.en : note.title.zh }}
+        </h3>
         <p class="text-mist leading-7">{{ en ? note.summary.en : note.summary.zh }}</p>
       </article>
     </div>
 
-    <div v-else class="stack" role="tabpanel">
-      <section v-for="group in groups" :key="group" class="stack-group">
-        <h3>{{ group }}</h3>
+    <div v-else class="grid gap-6" role="tabpanel">
+      <section v-for="group in groups" :key="group" class="grid gap-2">
+        <h3 class="mb-0.5 text-xs uppercase tracking-[0.06em] text-ice">{{ group }}</h3>
         <a
           v-for="resource in resources.filter((entry) => entry.group === group)"
           :key="resource.name"
-          class="resource-card"
+          class="group flex items-center justify-between gap-4.5 rounded-[10px] border border-hairline bg-[#071224] px-4.25 py-3.75 transition-[border-color,background-color] hover:border-ice hover:bg-[#0b1a30]"
           :href="resource.url"
           target="_blank"
           rel="noopener noreferrer"
         >
           <div>
-            <strong>{{ resource.name }}</strong>
-            <p class="text-mist">{{ en ? resource.reason.en : resource.reason.zh }}</p>
+            <strong class="text-[15px] font-semibold">{{ resource.name }}</strong>
+            <p class="mt-0.75 text-[13px] text-mist">
+              {{ en ? resource.reason.en : resource.reason.zh }}
+            </p>
           </div>
-          <ArrowUpRight :size="17" aria-hidden="true" />
+          <ArrowUpRight
+            class="text-mist transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            :size="17"
+            aria-hidden="true"
+          />
         </a>
       </section>
     </div>
   </div>
 </template>
-
-<style scoped>
-.resources {
-  color: var(--white);
-}
-.intro {
-  max-width: 650px;
-  margin-bottom: 24px;
-}
-.resource-tabs {
-  display: flex;
-  gap: 22px;
-  margin-bottom: 22px;
-  border-bottom: 1px solid var(--line);
-}
-.resource-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 43px;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font-size: 14px;
-}
-.resource-tabs button[aria-selected='true'] {
-  color: var(--white);
-  border-color: var(--blue);
-}
-.notes {
-  display: grid;
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--line);
-}
-.note {
-  padding: 22px;
-  background: var(--panel);
-}
-.note-meta,
-.stack-group h3 {
-  color: var(--blue);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.note h3 {
-  margin: 8px 0 7px;
-  font-size: 18px;
-  font-weight: 550;
-}
-.stack {
-  display: grid;
-  gap: 24px;
-}
-.stack-group {
-  display: grid;
-  gap: 8px;
-}
-.stack-group h3 {
-  margin-bottom: 2px;
-}
-.resource-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 15px 17px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #071224;
-  transition:
-    border-color 0.25s,
-    background-color 0.25s;
-}
-.resource-card strong {
-  font-size: 15px;
-  font-weight: 550;
-}
-.resource-card p {
-  margin-top: 3px;
-  font-size: 13px;
-}
-.resource-card svg {
-  color: var(--muted);
-  transition: transform 0.25s;
-}
-.resource-card:hover {
-  border-color: var(--blue);
-  background: #0b1a30;
-}
-.resource-card:hover svg {
-  transform: translate(2px, -2px);
-}
-</style>

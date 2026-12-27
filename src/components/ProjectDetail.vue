@@ -14,13 +14,22 @@ const image = computed(
 <template>
   <p class="text-mist leading-7 mb-5">{{ en ? item.en : item.zh }}</p>
 
-  <div class="detail-meta">
-    <span>{{ item.year }}</span>
-    <span>{{ en ? item.status.en : item.status.zh }}</span>
-    <span>{{ en ? item.role.en : item.role.zh }}</span>
+  <div class="mb-6 flex flex-wrap gap-3 text-xs text-mist max-[520px]:gap-2">
+    <span
+      class="border-l border-hairline pl-3 first:border-l-0 first:pl-0 max-[520px]:pl-2 max-[520px]:first:pl-0"
+      >{{ item.year }}</span
+    >
+    <span
+      class="border-l border-hairline pl-3 first:border-l-0 first:pl-0 max-[520px]:pl-2 max-[520px]:first:pl-0"
+      >{{ en ? item.status.en : item.status.zh }}</span
+    >
+    <span
+      class="border-l border-hairline pl-3 first:border-l-0 first:pl-0 max-[520px]:pl-2 max-[520px]:first:pl-0"
+      >{{ en ? item.role.en : item.role.zh }}</span
+    >
   </div>
 
-  <div v-if="project === 'pilot'" class="relative proof">
+  <div v-if="project === 'pilot'" class="relative overflow-hidden rounded-[14px]">
     <img
       class="rounded-xl w-full border border-hairline"
       :src="image"
@@ -50,24 +59,35 @@ const image = computed(
     </div>
   </div>
 
-  <div v-else class="course-outline proof">
-    <div class="course-heading"><BookOpen :size="20" /><span>WorkHub</span></div>
-    <strong>{{
-      en ? 'A practical path from the first request to delivery' : '从第一个请求走到交付的实战路径'
-    }}</strong>
-    <div class="course-progress">
+  <div
+    v-else
+    class="overflow-hidden rounded-[14px] border border-hairline bg-[linear-gradient(140deg,#172c4b,#0d182a)] p-[clamp(24px,5vw,42px)]"
+  >
+    <div class="flex items-center gap-2.25 text-sm text-ice">
+      <BookOpen :size="20" /><span>WorkHub</span>
+    </div>
+    <strong
+      class="mt-6 block max-w-[16em] font-(--serif) text-[clamp(26px,4vw,42px)] font-[420] leading-[1.02] tracking-[-0.04em]"
+      >{{
+        en
+          ? 'A practical path from the first request to delivery'
+          : '从第一个请求走到交付的实战路径'
+      }}</strong
+    >
+    <div class="mt-7.75 grid grid-cols-2 gap-2 max-[520px]:grid-cols-1">
       <div
         v-for="(step, index) in en ? item.workflow.en : item.workflow.zh"
         :key="step"
-        class="course-step"
+        class="rounded-lg border border-hairline p-3 text-[13px] text-[#d9e7fa]"
       >
-        <span>{{ String(index + 1).padStart(2, '0') }}</span>{{ step }}
+        <span class="mb-2 block text-[10px] text-ice">{{ String(index + 1).padStart(2, '0') }}</span
+        >{{ step }}
       </div>
     </div>
   </div>
 
   <section class="story">
-    <h3>{{ en ? 'What it solves' : '它解决什么问题' }}</h3>
+    <h3 class="mb-2.5 text-[17px] font-[550]">{{ en ? 'What it solves' : '它解决什么问题' }}</h3>
     <p class="text-mist leading-7">
       {{
         project === 'pilot'
@@ -80,15 +100,22 @@ const image = computed(
       }}
     </p>
 
-    <h3 class="mt-7">{{ en ? 'Workflow' : '工作流程' }}</h3>
-    <ol class="steps">
-      <li v-for="(step, index) in en ? item.workflow.en : item.workflow.zh" :key="step">
-        <span>{{ String(index + 1).padStart(2, '0') }}</span>{{ step }}
+    <h3 class="mt-7 mb-2.5 text-[17px] font-[550]">{{ en ? 'Workflow' : '工作流程' }}</h3>
+    <ol class="mt-3.75 grid gap-2">
+      <li
+        v-for="(step, index) in en ? item.workflow.en : item.workflow.zh"
+        :key="step"
+        class="flex items-center gap-2.75 rounded-lg border border-hairline px-3.25 py-2.75 text-sm text-[#d9e7fa]"
+      >
+        <span class="text-[10px] tabular-nums text-ice">{{
+          String(index + 1).padStart(2, '0')
+        }}</span
+        >{{ step }}
       </li>
     </ol>
 
     <template v-if="project === 'pilot'">
-      <h3 class="mt-7">{{ en ? 'Evidence' : '可验证的部分' }}</h3>
+      <h3 class="mt-7 mb-2.5 text-[17px] font-[550]">{{ en ? 'Evidence' : '可验证的部分' }}</h3>
       <p class="text-mist leading-7">
         {{
           en
@@ -98,7 +125,7 @@ const image = computed(
       </p>
     </template>
     <template v-else>
-      <h3 class="mt-7">{{ en ? 'Course scope' : '课程范围' }}</h3>
+      <h3 class="mt-7 mb-2.5 text-[17px] font-[550]">{{ en ? 'Course scope' : '课程范围' }}</h3>
       <p class="text-mist leading-7">
         {{
           en
@@ -109,7 +136,7 @@ const image = computed(
     </template>
   </section>
 
-  <div class="flex gap-3 flex-wrap mt-7">
+  <div class="mt-7 flex flex-wrap gap-3">
     <a class="pill light" :href="item.links.primary" target="_blank" rel="noopener noreferrer">
       <Download v-if="project === 'pilot'" /><ArrowUpRight v-else />
       {{ en ? item.links.primaryLabel.en : item.links.primaryLabel.zh }}
@@ -119,99 +146,3 @@ const image = computed(
     </a>
   </div>
 </template>
-
-<style scoped>
-.detail-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 24px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.detail-meta span + span {
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-.proof {
-  overflow: hidden;
-  border-radius: 14px;
-}
-.course-outline {
-  padding: clamp(24px, 5vw, 42px);
-  border: 1px solid var(--line);
-  background: linear-gradient(140deg, #172c4b, #0d182a);
-}
-.course-heading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--blue);
-  font-size: 14px;
-}
-.course-outline strong {
-  display: block;
-  max-width: 16em;
-  margin-top: 24px;
-  font-family: var(--serif);
-  font-size: clamp(26px, 4vw, 42px);
-  font-weight: 420;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-}
-.course-progress {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-top: 31px;
-}
-.course-step {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: #d9e7fa;
-  font-size: 13px;
-}
-.course-step span {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--blue);
-  font-size: 10px;
-}
-.story h3 {
-  margin-bottom: 10px;
-  font-size: 17px;
-  font-weight: 550;
-}
-.steps {
-  display: grid;
-  gap: 8px;
-  margin-top: 15px;
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: #d9e7fa;
-  font-size: 14px;
-}
-.steps span {
-  color: var(--blue);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 520px) {
-  .detail-meta {
-    gap: 8px;
-  }
-  .detail-meta span + span {
-    padding-left: 8px;
-  }
-  .course-progress {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

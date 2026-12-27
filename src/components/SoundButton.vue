@@ -8,7 +8,7 @@ const label = computed(() =>
 </script>
 <template>
   <button
-    class="sound"
+    class="btn btn-ghost btn-circle h-10 min-h-10 w-10 gap-[2.7px] p-0 text-white transition-colors hover:bg-white/10"
     :title="label"
     :aria-label="label"
     :aria-pressed="on"
@@ -17,43 +17,12 @@ const label = computed(() =>
     <i
       v-for="(h, i) in [6, 14, 21, 11, 17, 7]"
       :key="i"
+      :class="[
+        'w-[1.8px] rounded-[3px] bg-current',
+        on && 'animate-[sound_0.6s_alternate_infinite_ease-in-out] text-ice',
+        on && i % 2 === 1 && 'animate-[sound_0.43s_alternate_infinite_ease-in-out]',
+      ]"
       :style="{ height: h + 'px', animationDelay: -i * 0.23 + 's' }"
     ></i>
   </button>
 </template>
-<style scoped>
-.sound {
-  height: 40px;
-  width: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2.7px;
-  color: white;
-  border-radius: 50%;
-  transition: background 0.25s;
-}
-.sound:hover {
-  background: rgb(255 255 255 / 10%);
-}
-.sound i {
-  width: 1.8px;
-  border-radius: 3px;
-  background: currentColor;
-}
-.sound[aria-pressed='true'] i {
-  color: #abe5ff;
-  animation: sound 0.6s alternate infinite ease-in-out;
-}
-.sound i:nth-child(2n) {
-  animation-duration: 0.43s;
-}
-@keyframes sound {
-  from {
-    transform: scaleY(0.25);
-  }
-  to {
-    transform: scaleY(1.28);
-  }
-}
-</style>

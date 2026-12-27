@@ -28,13 +28,21 @@ watch(
 <template>
   <dialog
     ref="dialog"
+    class="immersive-dialog fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none border-0 bg-midnight p-0 text-white"
     :aria-label="en ? 'Immersive mode' : '沉浸模式'"
     @cancel.prevent="closePanel"
   >
     <Landscape v-if="active" :scene />
-    <div class="frame" @click="shoot" :class="{ dim: focus }">
-      <div class="tools">
-        <button class="pill" @click="showPanel(focus ? 'scenery' : 'focus')">
+    <div
+      class="relative flex h-full flex-col justify-between overflow-hidden bg-[linear-gradient(#0109114d,transparent_26%,transparent_70%,#030d1d99)] p-[clamp(18px,5vmin,56px)] transition-colors duration-600 max-[420px]:text-xs max-[420px]:tracking-normal max-h-[440px]:[padding-block:9px]"
+      :class="focus && 'bg-[#030b1f59]'"
+      @click="shoot"
+    >
+      <div class="flex items-center justify-between text-sm tracking-[0.08em]">
+        <button
+          class="pill min-h-10.5 px-4.5 text-sm"
+          @click="showPanel(focus ? 'scenery' : 'focus')"
+        >
           <Mountain v-if="focus" /><Timer v-else />
           {{ focus ? (en ? 'Landscape' : '只看风景') : timer || (en ? 'Focus timer' : '专注计时') }}
         </button>
@@ -45,75 +53,13 @@ watch(
           </button>
         </div>
       </div>
-      <div class="middle">
+      <div>
         <FocusTimer :en :visible="focus" @complete="emit('complete')" @tick="timer = $event" />
       </div>
-      <div class="tools">
+      <div class="flex items-center justify-between text-sm tracking-[0.08em]">
         <span>{{ en ? scenes[scene].en : scenes[scene].zh }}</span>
         <SceneNav :en :scene @step="site.step" />
       </div>
     </div>
   </dialog>
 </template>
-<style scoped>
-dialog {
-  position: fixed;
-  inset: 0;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-  height: 100dvh;
-  max-height: none;
-  max-width: none;
-  background: var(--ink);
-  color: white;
-}
-dialog[open] {
-  animation: appear 0.45s var(--ease);
-}
-.frame {
-  position: relative;
-  overflow: hidden;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(18px, 5vmin, 56px);
-  background: linear-gradient(#0109114d, transparent 26%, transparent 70%, #030d1d99);
-  transition: background-color 0.6s;
-}
-.dim {
-  background-color: #030b1f59;
-}
-.tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-}
-.tools .pill {
-  min-height: 42px;
-  font-size: 14px;
-  padding: 0 18px;
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@media (max-width: 420px) {
-  .tools {
-    font-size: 12px;
-    letter-spacing: 0;
-  }
-}
-@media (max-height: 440px) {
-  .frame {
-    padding-block: 9px;
-  }
-}
-</style>

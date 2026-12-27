@@ -28,7 +28,7 @@ update()
     <AnimatePresence>
       <m.button
         v-if="visible"
-        class="fixed right-[clamp(18px,3vw,42px)] bottom-[clamp(18px,3vw,36px)] z-[8] grid h-11 w-11 place-items-center rounded-full border border-[rgb(184_216_255_/_32%)] bg-[rgb(8_20_38_/_78%)] text-white shadow-[0_12px_30px_rgb(0_0_0_/_28%)] backdrop-blur-[14px] transition-colors hover:border-ice hover:bg-[rgb(29_55_86_/_88%)] max-[520px]:right-4 max-[520px]:bottom-4 max-[520px]:h-10 max-[520px]:w-10"
+        class="fixed right-[clamp(18px,3vw,42px)] bottom-[clamp(18px,3vw,36px)] z-8 grid h-11 w-11 place-items-center rounded-full border border-[rgb(184_216_255/32%)] bg-[rgb(8_20_38/78%)] text-white shadow-[0_12px_30px_rgb(0_0_0/28%)] backdrop-blur-[14px] transition-colors hover:border-ice hover:bg-[rgb(29_55_86/88%)] max-[520px]:right-4 max-[520px]:bottom-4 max-[520px]:h-10 max-[520px]:w-10"
         type="button"
         :aria-label="en ? 'Back to top' : '回到顶部'"
         :title="en ? 'Back to top' : '回到顶部'"
@@ -40,7 +40,7 @@ update()
         :transition="{ duration: motionDuration, ease: 'easeOut' }"
         @click="backToTop"
       >
-        <ArrowUp class="h-[17px] w-[17px]" aria-hidden="true" />
+        <ArrowUp class="h-4.25 w-4.25" aria-hidden="true" />
       </m.button>
     </AnimatePresence>
   </LazyMotion>

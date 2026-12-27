@@ -5,77 +5,37 @@ defineProps<{ scene: number; en: boolean }>()
 defineEmits<{ step: [delta: number] }>()
 </script>
 <template>
-  <div class="scene-nav" role="group" :aria-label="en ? 'Scenes' : '风景切换'">
-    <div class="count" aria-live="polite">
-      <span class="sr">{{ en ? scenes[scene].en : scenes[scene].zh }}</span>
+  <div
+    class="flex items-center gap-3 max-[600px]:gap-2.25"
+    role="group"
+    :aria-label="en ? 'Scenes' : '风景切换'"
+  >
+    <div
+      class="mr-3 flex items-center gap-3 text-sm font-medium tracking-[0.07em] tabular-nums text-white max-[600px]:mr-1 max-[600px]:gap-2.25 max-[600px]:text-xs"
+      aria-live="polite"
+    >
+      <span class="sr-only">{{ en ? scenes[scene].en : scenes[scene].zh }}</span>
       0{{ scene + 1
-      }}<span class="track"><i :style="{ transform: 'translateX(' + 100 * scene + '%)' }"></i></span
-      ><span class="total">0{{ scenes.length }}</span>
+      }}<span class="h-0.5 w-21.5 bg-white/25 max-[600px]:w-10.75"
+        ><i
+          class="block h-full w-1/3 bg-white transition-transform duration-550 ease-(--ease)"
+          :style="{ transform: 'translateX(' + 100 * scene + '%)' }"
+        ></i></span
+      ><span class="text-mist">0{{ scenes.length }}</span>
     </div>
     <button
-      class="round"
+      class="round max-[600px]:h-9.75 max-[600px]:w-9.75"
       :aria-label="en ? 'Previous scene' : '上一幅风景'"
       @click="$emit('step', -1)"
     >
       <ArrowLeft />
     </button>
-    <button class="round" :aria-label="en ? 'Next scene' : '下一幅风景'" @click="$emit('step', 1)">
+    <button
+      class="round max-[600px]:h-9.75 max-[600px]:w-9.75"
+      :aria-label="en ? 'Next scene' : '下一幅风景'"
+      @click="$emit('step', 1)"
+    >
       <ArrowRight />
     </button>
   </div>
 </template>
-<style scoped>
-.scene-nav,
-.count {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.count {
-  margin-right: 12px;
-  letter-spacing: 0.07em;
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.track {
-  width: 86px;
-  height: 2px;
-  background: #ffffff42;
-}
-.track i {
-  display: block;
-  width: 33.333%;
-  height: 100%;
-  background: white;
-  transition: transform 0.55s var(--ease);
-}
-.total {
-  color: #c1c8d5;
-}
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-@media (max-width: 600px) {
-  .scene-nav,
-  .count {
-    gap: 9px;
-  }
-  .count {
-    font-size: 12px;
-    margin-right: 4px;
-  }
-  .track {
-    width: 43px;
-  }
-  .round {
-    width: 39px;
-    height: 39px;
-  }
-}
-</style>

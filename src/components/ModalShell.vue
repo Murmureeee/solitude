@@ -44,7 +44,7 @@ function backdrop(event: MouseEvent) {
   <dialog
     ref="dialog"
     :class="[
-      'modal-shell m-auto max-h-[88dvh] max-w-none overscroll-contain rounded-3xl border border-hairline bg-panel p-0 text-white shadow-[0_30px_140px_rgb(0_0_0_/_47%)] [--space:clamp(18px,3vw,34px)]',
+      'modal-shell m-auto max-h-[88dvh] max-w-none overscroll-contain rounded-3xl border border-hairline bg-panel p-0 text-white shadow-[0_30px_140px_rgb(0_0_0/47%)] [--space:clamp(18px,3vw,34px)]',
       wide ? 'w-[min(92vw,940px)]' : 'w-[min(92vw,730px)]',
     ]"
     :aria-label="title"
@@ -52,17 +52,17 @@ function backdrop(event: MouseEvent) {
     @click.self="backdrop"
   >
     <div
-      class="sticky top-0 z-[3] flex items-center justify-between gap-3 bg-panel px-[var(--space)] py-[18px]"
+      class="sticky top-0 z-3 flex items-center justify-between gap-3 bg-panel px-(--space) py-4.5"
     >
       <h2 class="text-xl font-semibold tracking-tight">{{ title }}</h2>
       <button
-        class="grid h-9 w-9 place-items-center rounded-full border border-hairline text-white transition-colors hover:bg-white/10"
+        class="btn btn-ghost btn-circle h-9 min-h-9 w-9 border border-hairline p-0 text-white transition-colors hover:bg-white/10"
         :aria-label="site.en ? 'Close' : '关闭'"
         @click="closePanel"
       >
         <X class="h-5 w-5" />
       </button>
     </div>
-    <div class="px-[var(--space)] pb-[var(--space)]"><slot /></div>
+    <div class="px-(--space) pb-(--space)"><slot /></div>
   </dialog>
 </template>

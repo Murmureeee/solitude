@@ -62,9 +62,9 @@ useEventListener(window, 'keydown', (event) => {
 </script>
 
 <template>
-  <div ref="root" class="relative z-[4]">
+  <div ref="root" class="relative z-4">
     <button
-      class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10"
+      class="btn btn-ghost btn-circle h-10 min-h-10 w-10 shrink-0 p-0 text-white transition-colors duration-200 hover:bg-white/10"
       type="button"
       :aria-label="en ? 'Open menu' : '打开菜单'"
       :aria-expanded="open"
@@ -78,7 +78,7 @@ useEventListener(window, 'keydown', (event) => {
       <AnimatePresence>
         <m.div
           v-if="open"
-          class="absolute top-[calc(100%+10px)] right-0 w-[min(300px,calc(100vw-2*var(--gutter)))] rounded-2xl border border-hairline bg-[rgb(7_17_33_/_96%)] p-2.5 shadow-[0_18px_60px_rgb(0_0_0_/_38%)] backdrop-blur-[22px] max-[740px]:fixed max-[740px]:top-[74px] max-[740px]:right-[var(--gutter)]"
+          class="absolute top-[calc(100%+10px)] right-0 w-[min(300px,calc(100vw-2*var(--gutter)))] rounded-2xl border border-hairline bg-[rgb(7_17_33/96%)] p-2.5 shadow-[0_18px_60px_rgb(0_0_0/38%)] backdrop-blur-[22px] max-[740px]:fixed max-[740px]:top-18.5 max-[740px]:right-(--gutter)"
           role="menu"
           :aria-label="en ? 'Menu' : '菜单'"
           :initial="{ opacity: 0, y: -8, scale: 0.98 }"
@@ -97,17 +97,17 @@ useEventListener(window, 'keydown', (event) => {
             <button
               v-for="item in group.items"
               :key="item.id"
-              class="flex w-full items-center gap-[11px] rounded-[10px] px-2.5 py-[11px] text-left transition-colors hover:bg-white/[8%] focus-visible:bg-white/[8%]"
+              class="flex w-full items-center gap-2.75 rounded-[10px] px-2.5 py-2.75 text-left transition-colors hover:bg-white/8 focus-visible:bg-white/8"
               type="button"
               role="menuitem"
               @click="select(item.id)"
             >
               <component
                 :is="item.icon"
-                class="h-[17px] w-[17px] shrink-0 text-ice"
+                class="h-4.25 w-4.25 shrink-0 text-ice"
                 aria-hidden="true"
               />
-              <span class="grid gap-[3px]">
+              <span class="grid gap-0.75">
                 <strong class="text-[13px] font-medium">{{ item.title }}</strong>
                 <small class="text-[11px] text-mist">{{ item.detail }}</small>
               </span>
