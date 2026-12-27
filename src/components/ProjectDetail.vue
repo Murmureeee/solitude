@@ -67,7 +67,7 @@ const image = computed(
       <BookOpen :size="20" /><span>WorkHub</span>
     </div>
     <strong
-      class="mt-6 block max-w-[16em] font-(--serif) text-[clamp(26px,4vw,42px)] font-[420] leading-[1.02] tracking-[-0.04em]"
+      class="mt-6 block max-w-[16em] font-(family-name:--serif) text-[clamp(26px,4vw,42px)] font-[420] leading-[1.02] tracking-[-0.04em]"
       >{{
         en
           ? 'A practical path from the first request to delivery'
