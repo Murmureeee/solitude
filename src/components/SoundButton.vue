@@ -23,8 +23,8 @@ const label = computed(() =>
 </template>
 <style scoped>
 .sound {
-  height: 42px;
-  width: 42px;
+  height: 40px;
+  width: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

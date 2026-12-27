@@ -48,27 +48,32 @@ onUnmounted(() => {
         >
       </nav>
       <div class="actions">
-        <LabMenu :en @select="(id) => emit('lab', id)" />
-        <SoundButton :en :on="sound" @toggle="$emit('audio')" />
+        <span class="group-divider" aria-hidden="true"></span>
+        <div class="utility-group">
+          <LabMenu :en @select="(id) => emit('lab', id)" />
+          <SoundButton :en :on="sound" @toggle="$emit('audio')" />
+        </div>
         <span class="divider"></span>
-        <button
-          class="language"
-          :aria-label="en ? '切换到中文' : 'EN · Switch to English'"
-          @click="$emit('language')"
-        >
-          {{ en ? '中' : 'EN' }}
-        </button>
-        <button
-          class="quick"
-          :aria-label="(en ? 'Quick access' : '快捷搜索') + ' ' + shortcut"
-          aria-keyshortcuts="Meta+k Control+k"
-          @click="
-            menu = false;
-            $emit('search')
-          "
-        >
-          <Search /><kbd>{{ shortcut }}</kbd>
-        </button>
+        <div class="meta-group">
+          <button
+            class="language"
+            :aria-label="en ? '切换到中文' : 'EN · Switch to English'"
+            @click="$emit('language')"
+          >
+            {{ en ? '中' : 'EN' }}
+          </button>
+          <button
+            class="quick"
+            :aria-label="(en ? 'Quick access' : '快捷搜索') + ' ' + shortcut"
+            aria-keyshortcuts="Meta+k Control+k"
+            @click="
+              menu = false;
+              $emit('search')
+            "
+          >
+            <Search /><kbd>{{ shortcut }}</kbd>
+          </button>
+        </div>
         <button
           class="hamburger"
           :aria-label="en ? 'Menu' : '菜单'"
@@ -147,11 +152,27 @@ nav a[data-current]::after {
 }
 .actions {
   justify-self: end;
-  gap: 11px;
+  gap: 10px;
+}
+.utility-group,
+.meta-group {
+  display: flex;
+  align-items: center;
+}
+.utility-group {
+  gap: 4px;
+}
+.meta-group {
+  gap: 5px;
+}
+.group-divider {
+  width: 1px;
+  height: 24px;
+  background: #ffffff2b;
 }
 .divider {
   width: 1px;
-  height: 16px;
+  height: 24px;
   background: #ffffff52;
 }
 .language,
@@ -159,14 +180,13 @@ nav a[data-current]::after {
   display: grid;
   place-items: center;
   width: 36px;
-  height: 42px;
+  height: 40px;
   font-weight: 550;
   font-size: 15px;
 }
 .quick {
-  height: 32px;
+  height: 38px;
   padding: 0 10px;
-  margin-left: 5px;
   display: flex;
   gap: 9px;
   align-items: center;
@@ -231,6 +251,7 @@ nav a[data-current]::after {
   .actions {
     gap: 2px;
   }
+  .group-divider,
   .divider {
     display: none;
   }
