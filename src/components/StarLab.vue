@@ -1,23 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
 import { useElementVisibility, useEventListener } from '@vueuse/core'
-import {
-  Pause,
-  Play,
-  RotateCcw,
-  Download,
-  Maximize,
-  Minimize,
-  ArrowUpRight,
-  Timer,
-  Braces,
-  Clock3,
-  Hash,
-  BookOpen,
-  LoaderCircle,
-} from '@lucide/vue'
+import { Pause, Play, RotateCcw, Download, Maximize, Minimize, LoaderCircle } from '@lucide/vue'
 import { reduced } from '../content'
-import { showPanel } from '../router'
 import type { createCosmos } from '../cosmos'
 
 const { en } = defineProps<{ en: boolean }>()
@@ -32,15 +17,6 @@ const saving = shallowRef(false)
 const error = shallowRef(false)
 const shapes = computed(() =>
   en ? ['Galaxy', 'Trefoil', 'Bloom'] : ['旋涡星系', '三叶结', '星云花'],
-)
-const devTools = computed(
-  () =>
-    [
-      { name: 'json', title: en ? 'JSON formatter' : 'JSON 格式化', icon: Braces },
-      { name: 'time', title: en ? 'Unix time' : '时间戳换算', icon: Clock3 },
-      { name: 'regex', title: en ? 'Regex tester' : 'Regex 测试', icon: Braces },
-      { name: 'uuid', title: en ? 'UUID generator' : 'UUID 生成', icon: Hash },
-    ] as const,
 )
 const label = computed(() => ({
   pause: paused.value ? (en ? 'Play' : '播放') : en ? 'Pause' : '暂停',
@@ -115,8 +91,8 @@ onBeforeUnmount(() => engine.value?.destroy())
         <p class="lab-intro text-mist mt-2">
           {{
             en
-              ? 'Interactive experiments, local tools and notes from the way I build.'
-              : '一些关于渲染、专注、开发工具和工程实践的独立实验。'
+              ? 'A browser-based particle rendering experiment.'
+              : '一个运行在浏览器里的粒子渲染实验。'
           }}
         </p>
       </div>
@@ -170,38 +146,6 @@ onBeforeUnmount(() => engine.value?.destroy())
       </div>
       <div v-if="error" class="absolute inset-x-0 top-1/2 text-center text-sm" role="alert">
         {{ en ? 'Unable to render the image. Please reload.' : '暂时无法生成图像，请刷新重试。' }}
-      </div>
-    </div>
-    <div class="lab-links mt-6">
-      <div class="lab-group">
-        <p class="group-label">{{ en ? 'Focus' : '专注体验' }}</p>
-        <button class="lab-link" @click="showPanel('focus')">
-          <Timer class="text-ice" />{{ en ? 'Focus timer' : '专注计时' }}
-          <ArrowUpRight class="ml-auto text-mist" />
-        </button>
-      </div>
-      <div class="lab-group developer-group">
-        <p class="group-label">{{ en ? 'Developer tools' : '开发工具' }}</p>
-        <div class="tool-grid">
-          <button
-            v-for="entry in devTools"
-            :key="entry.name"
-            class="lab-link"
-            @click="showPanel(entry.name)"
-          >
-            <component :is="entry.icon" class="text-ice" />{{ entry.title }}
-            <ArrowUpRight class="ml-auto text-mist" />
-          </button>
-        </div>
-      </div>
-      <div class="lab-group">
-        <p class="group-label">{{ en ? 'Notes & stack' : '笔记与技术栈' }}</p>
-        <button class="lab-link" @click="showPanel('resources')">
-          <BookOpen class="text-ice" />{{
-            en ? 'Browse notes and official docs' : '浏览笔记和官方文档'
-          }}
-          <ArrowUpRight class="ml-auto text-mist" />
-        </button>
       </div>
     </div>
   </section>
@@ -296,41 +240,6 @@ canvas:focus-visible {
   color: #101d30;
   background: var(--white);
 }
-.lab-links {
-  display: grid;
-  grid-template-columns: minmax(150px, 0.8fr) minmax(330px, 1.7fr) minmax(190px, 1fr);
-  gap: 28px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-.lab-group {
-  min-width: 0;
-}
-.group-label {
-  margin-bottom: 10px;
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.lab-link {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  font-size: 15px;
-}
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 18px;
-}
-.lab-link:hover {
-  color: var(--blue);
-}
 @media (max-width: 650px) {
   .caption {
     font-size: 18px;
@@ -348,13 +257,6 @@ canvas:focus-visible {
   .options button {
     padding: 9px 14px;
     font-size: 13px;
-  }
-  .lab-links {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .tool-grid {
-    grid-template-columns: 1fr 1fr;
   }
 }
 </style>

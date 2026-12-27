@@ -42,6 +42,8 @@ function choose(id?: Section | Panel) {
   if (!id) return
   if (id === 'home' || id === 'projects' || id === 'lab' || id === 'about')
     void router.replace({ name: id })
+  else if (['json', 'time', 'regex', 'uuid', 'resources'].includes(id))
+    void router.replace({ name: id })
   else showPanel(id)
 }
 function move(delta: number) {
