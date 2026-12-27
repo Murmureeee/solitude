@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, shallowRef } from 'vue'
-import { Menu, X, Search } from '@lucide/vue'
+import { Menu, X, Search, FlaskConical } from '@lucide/vue'
 import { navigation, shortcut, type Section } from '../content'
 import BrandLink from './BrandLink.vue'
 import SoundButton from './SoundButton.vue'
-import LabMenu from './LabMenu.vue'
+import ToolsMenu from './ToolsMenu.vue'
 
 defineProps<{ en: boolean; sound: boolean }>()
-const emit = defineEmits<{ language: []; audio: []; search: []; lab: [id: string] }>()
+const emit = defineEmits<{ language: []; audio: []; search: []; tools: [id: string] }>()
 const current = shallowRef<Section>('home')
 const menu = shallowRef(false)
 const floating = shallowRef(false)
@@ -50,7 +50,11 @@ onUnmounted(() => {
       <div class="actions">
         <span class="group-divider" aria-hidden="true"></span>
         <div class="utility-group">
-          <LabMenu :en @select="(id) => emit('lab', id)" />
+          <RouterLink class="lab-entry" :to="{ name: 'lab' }">
+            <FlaskConical aria-hidden="true" />
+            <span>{{ en ? 'Lab' : '实验室' }}</span>
+          </RouterLink>
+          <ToolsMenu :en @select="(id) => emit('tools', id)" />
           <SoundButton :en :on="sound" @toggle="$emit('audio')" />
         </div>
         <span class="divider"></span>
@@ -162,6 +166,34 @@ nav a[data-current]::after {
 .utility-group {
   gap: 4px;
 }
+.lab-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--white);
+  background: rgb(12 25 45 / 65%);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex: none;
+  backdrop-filter: blur(12px);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.lab-entry:hover,
+.lab-entry.router-link-active {
+  background: rgb(30 53 82 / 85%);
+  border-color: #a9cdf866;
+}
+.lab-entry svg {
+  width: 16px;
+  height: 16px;
+}
 .meta-group {
   gap: 5px;
 }
@@ -194,6 +226,8 @@ nav a[data-current]::after {
   border: 1px solid #ffffff40;
   border-radius: 9px;
   color: #f2f6ff;
+  white-space: nowrap;
+  flex: none;
   transition: background 0.2s;
 }
 .quick:hover {
@@ -207,14 +241,23 @@ nav a[data-current]::after {
   font:
     500 13px 'DM Sans Variable',
     sans-serif;
+  white-space: nowrap;
 }
 .hamburger,
 .veil {
   display: none;
 }
+@media (max-width: 1000px) {
+  .quick kbd {
+    display: none;
+  }
+}
 @media (max-width: 900px) {
   .actions {
     gap: 7px;
+  }
+  .lab-entry {
+    padding: 0 8px;
   }
   nav {
     gap: 22px;
@@ -253,6 +296,14 @@ nav a[data-current]::after {
   }
   .group-divider,
   .divider {
+    display: none;
+  }
+  .lab-entry {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .lab-entry span {
     display: none;
   }
   .quick {

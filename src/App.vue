@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import { useSite } from './store'
 import { showPanel, closePanel, router } from './router'
-import type { Panel, Tool } from './content'
+import type { Tool } from './content'
 import SiteHeader from './components/SiteHeader.vue'
 import HeroSection from './components/HeroSection.vue'
 import ProjectGallery from './components/ProjectGallery.vue'
@@ -37,11 +37,10 @@ function alertCompletion() {
   completed.value = true
   clearNotice()
 }
-function selectLabEntry(id: string) {
-  if (id === 'lab') void router.push({ name: 'lab' })
-  else if (['json', 'time', 'regex', 'uuid', 'resources'].includes(id))
-    void router.push({ name: id })
-  else showPanel(id as Panel)
+function selectToolEntry(id: string) {
+  if (id === 'focus') showPanel('focus')
+  else if (id === 'resources') void router.push({ name: 'resources' })
+  else void router.push({ name: 'json' })
 }
 const title = computed(() => {
   if (!panel.value && route.name === 'lab') return en.value ? 'Lab' : '实验室'
@@ -96,7 +95,7 @@ useEventListener(window, 'keydown', (e) => {
     @audio="site.toggleAudio"
     @language="site.toggleLanguage"
     @search="showPanel('search')"
-    @lab="selectLabEntry"
+    @tools="selectToolEntry"
   />
   <main>
     <template v-if="labPage">
