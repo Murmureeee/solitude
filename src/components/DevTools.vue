@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onUnmounted, shallowRef, useId, watch } from 'vue'
-import { Braces, Clock3, Copy, LockKeyhole, RotateCcw } from '@lucide/vue'
+import { Braces, Clock3, Copy, Hash, LockKeyhole, RotateCcw } from '@lucide/vue'
+import type { Tool } from '../content'
 
-type Tool = 'json' | 'time'
 const { en, initialTool } = defineProps<{ en: boolean; initialTool: Tool }>()
 const t = (zh: string, english: string) => (en ? english : zh)
 const id = useId()
@@ -16,6 +16,8 @@ const tabs = computed(
     [
       { key: 'json', icon: Braces, label: t('JSON 格式化', 'JSON formatter') },
       { key: 'time', icon: Clock3, label: t('时间戳换算', 'Unix time') },
+      { key: 'regex', icon: Braces, label: t('Regex 测试', 'Regex tester') },
+      { key: 'uuid', icon: Hash, label: t('UUID 生成', 'UUID generator') },
     ] as const,
 )
 
@@ -28,9 +30,13 @@ watch(
 function moveTab(event: KeyboardEvent) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
   event.preventDefault()
-  if (event.key === 'Home') active.value = 'json'
-  else if (event.key === 'End') active.value = 'time'
-  else active.value = active.value === 'json' ? 'time' : 'json'
+  const keys = tabs.value.map((tab) => tab.key)
+  const current = keys.indexOf(active.value)
+  if (event.key === 'Home') active.value = keys[0]!
+  else if (event.key === 'End') active.value = keys.at(-1)!
+  else
+    active.value =
+      keys[(current + (event.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length]!
   document.getElementById(id + active.value)?.focus()
 }
 
@@ -145,6 +151,48 @@ function useTimeConverter() {
 }
 const { fields, invalid, change, now } = useTimeConverter()
 
+const regexPattern = shallowRef('')
+const regexFlags = shallowRef('g')
+const regexSample = shallowRef('Plan, review, verify. Review the diff, then verify the result.')
+const regexError = computed(() => {
+  if (!regexPattern.value) return ''
+  try {
+    new RegExp(regexPattern.value, regexFlags.value)
+    return ''
+  } catch {
+    return t('表达式或 flags 无效', 'Invalid expression or flags')
+  }
+})
+const regexMatches = computed(() => {
+  if (!regexPattern.value || regexError.value || !regexSample.value) return []
+  try {
+    const flags = regexFlags.value.includes('g') ? regexFlags.value : regexFlags.value + 'g'
+    return [...regexSample.value.matchAll(new RegExp(regexPattern.value, flags))]
+      .slice(0, 100)
+      .map((match) => ({ value: match[0], index: match.index ?? 0 }))
+  } catch {
+    return []
+  }
+})
+
+const uuid = shallowRef('')
+function generateUuid() {
+  if (crypto.randomUUID) {
+    uuid.value = crypto.randomUUID()
+    return
+  }
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  uuid.value = [...bytes]
+    .map(
+      (byte, index) =>
+        (index === 4 || index === 6 || index === 8 || index === 10 ? '-' : '') +
+        byte.toString(16).padStart(2, '0'),
+    )
+    .join('')
+}
+
 function useClipboard() {
   const feedback = shallowRef('')
   let timeout: number | undefined
@@ -240,7 +288,7 @@ const { feedback, copy } = useClipboard()
           </button>
         </div>
       </template>
-      <template v-else>
+      <template v-else-if="active === 'time'">
         <div class="row">
           <span>{{ t('编辑任意一项即可换算', 'Edit any value to convert') }}</span>
           <button class="link" type="button" @click="now">
@@ -284,6 +332,73 @@ const { feedback, copy } = useClipboard()
                   : ''
           }}
         </div>
+      </template>
+      <template v-else-if="active === 'regex'">
+        <div class="row">
+          <label :for="id + '-pattern'">{{ t('表达式', 'Pattern') }}</label>
+          <span>{{ t('仅在当前浏览器中运行', 'Runs only in this browser') }}</span>
+        </div>
+        <div class="regex-fields">
+          <input
+            :id="id + '-pattern'"
+            v-model="regexPattern"
+            class="value editor-input"
+            :placeholder="t('例如 \\bPilot\\b', 'e.g. \\bPilot\\b')"
+            spellcheck="false"
+          />
+          <input
+            v-model="regexFlags"
+            class="value flags"
+            aria-label="Regex flags"
+            placeholder="g"
+            spellcheck="false"
+          />
+        </div>
+        <label class="field sample-field" :for="id + '-sample'">{{
+          t('测试文本', 'Sample text')
+        }}</label>
+        <textarea
+          :id="id + '-sample'"
+          v-model="regexSample"
+          class="editor sample"
+          spellcheck="false"
+        />
+        <div class="status" :class="{ error: regexError }" role="status">
+          {{
+            regexError ||
+            (regexPattern
+              ? t(regexMatches.length + ' 个匹配', regexMatches.length + ' matches')
+              : '')
+          }}
+        </div>
+        <div v-if="regexMatches.length" class="matches">
+          <span v-for="match in regexMatches" :key="match.index + '-' + match.value">
+            {{ match.value }} · {{ match.index }}
+          </span>
+        </div>
+      </template>
+      <template v-else>
+        <div class="row">
+          <span>{{ t('生成一个本地 UUID v4', 'Generate a local UUID v4') }}</span>
+          <button class="link" type="button" @click="generateUuid">
+            <RotateCcw :size="14" aria-hidden="true" />{{ t('重新生成', 'Generate') }}
+          </button>
+        </div>
+        <div class="uuid-result">
+          <code>{{ uuid || t('点击生成', 'Click generate') }}</code>
+          <button
+            class="copy"
+            type="button"
+            :disabled="!uuid"
+            :aria-label="t('复制 UUID', 'Copy UUID')"
+            @click="copy(uuid)"
+          >
+            <Copy :size="15" aria-hidden="true" />
+          </button>
+        </div>
+        <p class="status">
+          {{ t('随机值只在当前浏览器中生成，不会上传。', 'Generated locally and never uploaded.') }}
+        </p>
       </template>
     </div>
     <div class="privacy" role="status">
@@ -412,6 +527,67 @@ const { feedback, copy } = useClipboard()
   display: grid;
   gap: 18px 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.regex-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.editor-input,
+.flags,
+.uuid-result {
+  min-height: 44px;
+  padding: 8px 11px;
+  background: #071224;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.editor-input,
+.flags {
+  width: 100%;
+}
+.sample-field {
+  display: block;
+  margin-bottom: 7px;
+}
+.sample {
+  min-height: 100px;
+  height: 150px;
+}
+.matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.matches span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #d8e7fb;
+  font:
+    12px ui-monospace,
+    'Cascadia Code',
+    Consolas,
+    monospace;
+}
+.uuid-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.uuid-result code {
+  overflow: hidden;
+  color: #d8e7fb;
+  font:
+    14px ui-monospace,
+    'Cascadia Code',
+    Consolas,
+    monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .field {
   display: flex;

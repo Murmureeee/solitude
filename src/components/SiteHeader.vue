@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, shallowRef } from 'vue'
-import { Menu, X, Search } from '@lucide/vue'
-import { navigation, shortcut, type Section } from '../content'
+import { Menu, X, Search, FlaskConical } from '@lucide/vue'
+import { labNavigation, navigation, shortcut, type Section } from '../content'
 import BrandLink from './BrandLink.vue'
 import SoundButton from './SoundButton.vue'
+import { useRoute } from 'vue-router'
 
 defineProps<{ en: boolean; sound: boolean }>()
 defineEmits<{ language: []; audio: []; search: [] }>()
 const current = shallowRef<Section>('home')
 const menu = shallowRef(false)
 const floating = shallowRef(false)
+const route = useRoute()
 function update() {
   floating.value = window.scrollY > 54
   const threshold = Math.min(innerHeight * 0.38, 300)
@@ -47,6 +49,15 @@ onUnmounted(() => {
         >
       </nav>
       <div class="actions">
+        <RouterLink
+          class="lab-entry"
+          :to="{ name: labNavigation.id }"
+          :data-current="route.name === labNavigation.id || undefined"
+          @click="menu = false"
+        >
+          <FlaskConical aria-hidden="true" />
+          <span>{{ en ? labNavigation.en : labNavigation.zh }}</span>
+        </RouterLink>
         <SoundButton :en :on="sound" @toggle="$emit('audio')" />
         <span class="divider"></span>
         <button
@@ -147,6 +158,33 @@ nav a[data-current]::after {
   justify-self: end;
   gap: 11px;
 }
+.lab-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  margin-right: 3px;
+  border-right: 1px solid #ffffff2b;
+  color: rgb(240 245 255 / 62%);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.lab-entry svg {
+  width: 15px;
+  height: 15px;
+}
+.lab-entry:hover,
+.lab-entry[data-current] {
+  color: white;
+}
+.lab-entry[data-current] {
+  background: rgb(255 255 255 / 7%);
+  border-radius: 8px;
+}
 .divider {
   width: 1px;
   height: 16px;
@@ -194,6 +232,10 @@ nav a[data-current]::after {
   .actions {
     gap: 7px;
   }
+  .lab-entry {
+    padding: 0 8px;
+    margin-right: 0;
+  }
   nav {
     gap: 22px;
   }
@@ -228,6 +270,15 @@ nav a[data-current]::after {
   }
   .actions {
     gap: 2px;
+  }
+  .lab-entry {
+    height: 42px;
+    padding: 0 5px;
+    margin-right: 0;
+    border-right: 0;
+  }
+  .lab-entry span {
+    display: none;
   }
   .divider {
     display: none;

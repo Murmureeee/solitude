@@ -12,6 +12,8 @@ import {
   Timer,
   Braces,
   Clock3,
+  Hash,
+  BookOpen,
   LoaderCircle,
 } from '@lucide/vue'
 import { reduced } from '../content'
@@ -31,12 +33,13 @@ const error = shallowRef(false)
 const shapes = computed(() =>
   en ? ['Galaxy', 'Trefoil', 'Bloom'] : ['旋涡星系', '三叶结', '星云花'],
 )
-const tools = computed(
+const devTools = computed(
   () =>
     [
-      { name: 'focus', title: en ? 'Focus timer' : '专注计时', icon: Timer },
       { name: 'json', title: en ? 'JSON formatter' : 'JSON 格式化', icon: Braces },
       { name: 'time', title: en ? 'Unix time' : '时间戳换算', icon: Clock3 },
+      { name: 'regex', title: en ? 'Regex tester' : 'Regex 测试', icon: Braces },
+      { name: 'uuid', title: en ? 'UUID generator' : 'UUID 生成', icon: Hash },
     ] as const,
 )
 const label = computed(() => ({
@@ -107,7 +110,16 @@ onBeforeUnmount(() => engine.value?.destroy())
 <template>
   <section id="lab" class="wrap section" aria-labelledby="lab-heading">
     <div class="section-head">
-      <h2 id="lab-heading" class="section-title">{{ en ? 'Lab' : '实验室' }}</h2>
+      <div>
+        <h2 id="lab-heading" class="section-title">{{ en ? 'Lab' : '实验室' }}</h2>
+        <p class="lab-intro text-mist mt-2">
+          {{
+            en
+              ? 'Interactive experiments, local tools and notes from the way I build.'
+              : '一些关于渲染、专注、开发工具和工程实践的独立实验。'
+          }}
+        </p>
+      </div>
     </div>
     <div ref="frame" class="universe" :class="{ expanded }">
       <canvas
@@ -160,16 +172,37 @@ onBeforeUnmount(() => engine.value?.destroy())
         {{ en ? 'Unable to render the image. Please reload.' : '暂时无法生成图像，请刷新重试。' }}
       </div>
     </div>
-    <div class="utilities grid gap-x-7 md:grid-cols-3 mt-5">
-      <button
-        v-for="entry in tools"
-        :key="entry.name"
-        class="flex items-center gap-4 border-b border-hairline py-6 text-left"
-        @click="showPanel(entry.name)"
-      >
-        <component :is="entry.icon" class="text-ice" />{{ entry.title
-        }}<ArrowUpRight class="ml-auto text-mist" />
-      </button>
+    <div class="lab-links mt-6">
+      <div class="lab-group">
+        <p class="group-label">{{ en ? 'Focus' : '专注体验' }}</p>
+        <button class="lab-link" @click="showPanel('focus')">
+          <Timer class="text-ice" />{{ en ? 'Focus timer' : '专注计时' }}
+          <ArrowUpRight class="ml-auto text-mist" />
+        </button>
+      </div>
+      <div class="lab-group developer-group">
+        <p class="group-label">{{ en ? 'Developer tools' : '开发工具' }}</p>
+        <div class="tool-grid">
+          <button
+            v-for="entry in devTools"
+            :key="entry.name"
+            class="lab-link"
+            @click="showPanel(entry.name)"
+          >
+            <component :is="entry.icon" class="text-ice" />{{ entry.title }}
+            <ArrowUpRight class="ml-auto text-mist" />
+          </button>
+        </div>
+      </div>
+      <div class="lab-group">
+        <p class="group-label">{{ en ? 'Notes & stack' : '笔记与技术栈' }}</p>
+        <button class="lab-link" @click="showPanel('resources')">
+          <BookOpen class="text-ice" />{{
+            en ? 'Browse notes and official docs' : '浏览笔记和官方文档'
+          }}
+          <ArrowUpRight class="ml-auto text-mist" />
+        </button>
+      </div>
     </div>
   </section>
 </template>
@@ -182,6 +215,11 @@ onBeforeUnmount(() => engine.value?.destroy())
   background: #050b18;
   border: 1px solid var(--line);
   --pad: clamp(18px, 2.4vw, 38px);
+}
+.lab-intro {
+  max-width: 620px;
+  font-size: 15px;
+  line-height: 1.8;
 }
 .universe.expanded {
   position: fixed;
@@ -258,12 +296,40 @@ canvas:focus-visible {
   color: #101d30;
   background: var(--white);
 }
-.utilities button {
-  font-size: 17px;
+.lab-links {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(330px, 1.7fr) minmax(190px, 1fr);
+  gap: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
 }
-.utilities button:hover {
+.lab-group {
+  min-width: 0;
+}
+.group-label {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lab-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 15px;
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.lab-link:hover {
   color: var(--blue);
-  border-color: var(--blue);
 }
 @media (max-width: 650px) {
   .caption {
@@ -282,6 +348,13 @@ canvas:focus-visible {
   .options button {
     padding: 9px 14px;
     font-size: 13px;
+  }
+  .lab-links {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .tool-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 </style>

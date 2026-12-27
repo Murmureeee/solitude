@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { navigation, reduced, type Panel } from './content'
+import { labNavigation, navigation, reduced, type Panel } from './content'
 import App from './App.vue'
 declare module 'vue-router' {
   interface RouteMeta {
@@ -11,9 +11,12 @@ const paths: Record<Panel, string> = {
   'nest-course': '/projects/nest-course',
   json: '/lab/json',
   time: '/lab/time',
+  regex: '/lab/regex',
+  uuid: '/lab/uuid',
   focus: '/lab/focus',
   scenery: '/scenery',
   search: '/search',
+  resources: '/resources',
 }
 // Hash routes keep deep links usable on static hosts with no rewrite configuration.
 export const router = createRouter({
@@ -24,6 +27,7 @@ export const router = createRouter({
       path: id === 'home' ? '/' : '/' + id,
       component: App,
     })),
+    { name: labNavigation.id, path: '/lab', component: App },
     ...Object.entries(paths).map(([name, path]) => ({
       name,
       path,
@@ -52,7 +56,13 @@ export function closePanel() {
   else {
     const path = router.currentRoute.value.path
     void router.replace(
-      path.startsWith('/projects/') ? '/projects' : path.startsWith('/lab/') ? '/lab' : '/',
+      path.startsWith('/projects/')
+        ? '/projects'
+        : path.startsWith('/lab/')
+          ? '/lab'
+          : path.startsWith('/resources')
+            ? '/'
+            : '/',
     )
   }
 }

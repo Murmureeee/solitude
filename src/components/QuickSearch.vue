@@ -3,7 +3,7 @@ import { computed, shallowRef, watch, nextTick, onMounted, useTemplateRef } from
 import { useRouter } from 'vue-router'
 import { groupBy } from 'es-toolkit'
 import { ArrowRight, Search } from '@lucide/vue'
-import { navigation, projects, type Panel, type Section } from '../content'
+import { labNavigation, navigation, projects, type Panel, type Section } from '../content'
 import { showPanel } from '../router'
 const { en } = defineProps<{ en: boolean }>()
 const router = useRouter()
@@ -16,11 +16,15 @@ const entries = computed(() => {
   const lab = en ? 'Experiences & tools' : '体验与工具'
   return [
     ...navigation.map((n) => ({ group: section, id: n.id, zh: n.zh, en: n.en })),
+    { group: section, id: labNavigation.id, zh: labNavigation.zh, en: labNavigation.en },
     ...projects.map((p) => ({ group: work, id: p.id, zh: p.title, en: p.title })),
     { group: lab, id: 'scenery', zh: '沉浸模式', en: 'Immersive mode' },
     { group: lab, id: 'focus', zh: '专注计时', en: 'Focus timer' },
     { group: lab, id: 'json', zh: 'JSON 格式化', en: 'JSON formatter' },
     { group: lab, id: 'time', zh: '时间戳换算', en: 'Unix time' },
+    { group: lab, id: 'regex', zh: 'Regex 测试', en: 'Regex tester' },
+    { group: lab, id: 'uuid', zh: 'UUID 生成', en: 'UUID generator' },
+    { group: lab, id: 'resources', zh: '笔记与技术栈', en: 'Notes & stack' },
   ] as const
 })
 const matches = computed(() => {

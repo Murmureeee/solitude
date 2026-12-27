@@ -16,10 +16,12 @@ import QuickSearch from './components/QuickSearch.vue'
 import ProjectDetail from './components/ProjectDetail.vue'
 
 const DevTools = defineAsyncComponent(() => import('./components/DevTools.vue'))
+const Resources = defineAsyncComponent(() => import('./components/Resources.vue'))
 const site = useSite()
 const { en, sound, scene, timer } = storeToRefs(site)
 const route = useRoute()
 const panel = computed(() => route.meta.panel)
+const labPage = computed(() => route.name === 'lab')
 const immersive = computed(() => panel.value === 'focus' || panel.value === 'scenery')
 const completed = shallowRef(false)
 const { start: clearNotice } = useTimeoutFn(() => (completed.value = false), 8000, {
@@ -31,6 +33,7 @@ function alertCompletion() {
   clearNotice()
 }
 const title = computed(() => {
+  if (!panel.value && route.name === 'lab') return en.value ? 'Lab' : '实验室'
   switch (panel.value) {
     case 'pilot':
       return 'Pilot'
@@ -38,7 +41,11 @@ const title = computed(() => {
       return 'nest-course'
     case 'json':
     case 'time':
+    case 'regex':
+    case 'uuid':
       return en.value ? 'Developer tools' : '开发工具'
+    case 'resources':
+      return en.value ? 'Notes & stack' : '笔记与技术栈'
     case 'search':
       return en.value ? 'Quick access' : '快捷搜索'
     case 'focus':
@@ -80,33 +87,38 @@ useEventListener(window, 'keydown', (e) => {
     @search="showPanel('search')"
   />
   <main>
-    <HeroSection
-      :en
-      :scene
-      :timer
-      @step="site.step"
-      @expand="showPanel('scenery')"
-      @focus="showPanel('focus')"
-    />
-    <ProjectGallery :en />
-    <StarLab :en />
-    <AboutSection :en />
+    <template v-if="labPage">
+      <StarLab :en />
+    </template>
+    <template v-else>
+      <HeroSection
+        :en
+        :scene
+        :timer
+        @step="site.step"
+        @expand="showPanel('scenery')"
+        @focus="showPanel('focus')"
+      />
+      <ProjectGallery :en />
+      <AboutSection :en />
+    </template>
   </main>
   <ImmersiveMode @complete="alertCompletion" :active="immersive" :focus="panel === 'focus'" />
   <ModalShell
     v-if="panel && !immersive"
-    :key="panel === 'json' || panel === 'time' ? 'tools' : panel"
+    :key="['json', 'time', 'regex', 'uuid'].includes(panel) ? 'tools' : panel"
     :title
-    :wide="panel === 'pilot'"
+    :wide="panel === 'pilot' || panel === 'resources'"
   >
     <QuickSearch v-if="panel === 'search'" :en />
     <DevTools
-      v-else-if="panel === 'json' || panel === 'time'"
+      v-else-if="panel === 'json' || panel === 'time' || panel === 'regex' || panel === 'uuid'"
       :en
       @change="showPanel"
       :initial-tool="panel"
     />
     <ProjectDetail v-else-if="panel === 'pilot' || panel === 'nest-course'" :en :project="panel" />
+    <Resources v-else-if="panel === 'resources'" :en />
   </ModalShell>
   <div
     v-if="completed"
