@@ -34,6 +34,10 @@ html {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+.modal-shell::backdrop {
+  background: #030911ad;
+  backdrop-filter: blur(12px);
+}
 @layer base {
   * {
     box-sizing: border-box;

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef } from 'vue'
-import { useEventListener } from '@vueuse/core'
 import { Menu, X, FlaskConical, Timer, Braces, BookOpen } from '@lucide/vue'
+import { useEventListener } from '@vueuse/core'
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'motion-v'
+import { computed, shallowRef, useTemplateRef } from 'vue'
 
 const { en } = defineProps<{ en: boolean }>()
 const emit = defineEmits<{ select: [id: string] }>()
@@ -73,39 +74,47 @@ useEventListener(window, 'keydown', (event) => {
       <X v-if="open" aria-hidden="true" />
       <Menu v-else aria-hidden="true" />
     </button>
-    <div
-      v-if="open"
-      class="absolute right-0 top-[calc(100%+10px)] w-[min(300px,calc(100vw-2*var(--gutter)))] rounded-2xl border border-hairline bg-[rgb(7_17_33_/_96%)] p-2.5 shadow-[0_18px_60px_rgb(0_0_0_/_38%)] backdrop-blur-[22px] max-[740px]:fixed max-[740px]:right-[var(--gutter)] max-[740px]:top-[74px]"
-      role="menu"
-      :aria-label="en ? 'Menu' : '菜单'"
-    >
-      <div
-        v-for="(group, groupIndex) in groups"
-        :key="group.title"
-        :class="groupIndex > 0 ? 'mt-2 border-t border-hairline pt-2' : ''"
-      >
-        <p class="px-2.5 pb-1.5 pt-1 text-[10px] uppercase tracking-[0.12em] text-mist">
-          {{ group.title }}
-        </p>
-        <button
-          v-for="item in group.items"
-          :key="item.id"
-          class="flex w-full items-center gap-[11px] rounded-[10px] px-2.5 py-[11px] text-left transition-colors hover:bg-white/[8%] focus-visible:bg-white/[8%]"
-          type="button"
-          role="menuitem"
-          @click="select(item.id)"
+    <LazyMotion :features="domAnimation">
+      <AnimatePresence>
+        <m.div
+          v-if="open"
+          class="absolute top-[calc(100%+10px)] right-0 w-[min(300px,calc(100vw-2*var(--gutter)))] rounded-2xl border border-hairline bg-[rgb(7_17_33_/_96%)] p-2.5 shadow-[0_18px_60px_rgb(0_0_0_/_38%)] backdrop-blur-[22px] max-[740px]:fixed max-[740px]:top-[74px] max-[740px]:right-[var(--gutter)]"
+          role="menu"
+          :aria-label="en ? 'Menu' : '菜单'"
+          :initial="{ opacity: 0, y: -8, scale: 0.98 }"
+          :animate="{ opacity: 1, y: 0, scale: 1 }"
+          :exit="{ opacity: 0, y: -6, scale: 0.98 }"
+          :transition="{ duration: 0.18, ease: 'easeOut' }"
         >
-          <component
-            :is="item.icon"
-            class="h-[17px] w-[17px] shrink-0 text-ice"
-            aria-hidden="true"
-          />
-          <span class="grid gap-[3px]">
-            <strong class="text-[13px] font-medium">{{ item.title }}</strong>
-            <small class="text-[11px] text-mist">{{ item.detail }}</small>
-          </span>
-        </button>
-      </div>
-    </div>
+          <div
+            v-for="(group, groupIndex) in groups"
+            :key="group.title"
+            :class="groupIndex > 0 ? 'mt-2 border-t border-hairline pt-2' : ''"
+          >
+            <p class="px-2.5 pt-1 pb-1.5 text-[10px] tracking-[0.12em] text-mist uppercase">
+              {{ group.title }}
+            </p>
+            <button
+              v-for="item in group.items"
+              :key="item.id"
+              class="flex w-full items-center gap-[11px] rounded-[10px] px-2.5 py-[11px] text-left transition-colors hover:bg-white/[8%] focus-visible:bg-white/[8%]"
+              type="button"
+              role="menuitem"
+              @click="select(item.id)"
+            >
+              <component
+                :is="item.icon"
+                class="h-[17px] w-[17px] shrink-0 text-ice"
+                aria-hidden="true"
+              />
+              <span class="grid gap-[3px]">
+                <strong class="text-[13px] font-medium">{{ item.title }}</strong>
+                <small class="text-[11px] text-mist">{{ item.detail }}</small>
+              </span>
+            </button>
+          </div>
+        </m.div>
+      </AnimatePresence>
+    </LazyMotion>
   </div>
 </template>

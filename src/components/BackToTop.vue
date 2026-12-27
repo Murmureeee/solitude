@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
-import { useEventListener } from '@vueuse/core'
 import { ArrowUp } from '@lucide/vue'
+import { useEventListener } from '@vueuse/core'
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'motion-v'
+import { shallowRef } from 'vue'
+
 import { reduced } from '../content'
 
 const { en } = defineProps<{ en: boolean }>()
 const visible = shallowRef(false)
+const motionDuration = shallowRef(reduced.matches ? 0 : 0.2)
 function update() {
   visible.value = window.scrollY > innerHeight * 0.55
 }
@@ -14,71 +17,31 @@ function backToTop() {
 }
 useEventListener(window, 'scroll', update, { passive: true })
 useEventListener(window, 'resize', update)
+useEventListener(reduced, 'change', () => {
+  motionDuration.value = reduced.matches ? 0 : 0.2
+})
 update()
 </script>
 
 <template>
-  <Transition name="back-top">
-    <button
-      v-if="visible"
-      class="back-top"
-      type="button"
-      :aria-label="en ? 'Back to top' : '回到顶部'"
-      :title="en ? 'Back to top' : '回到顶部'"
-      @click="backToTop"
-    >
-      <ArrowUp aria-hidden="true" />
-    </button>
-  </Transition>
+  <LazyMotion :features="domAnimation">
+    <AnimatePresence>
+      <m.button
+        v-if="visible"
+        class="fixed right-[clamp(18px,3vw,42px)] bottom-[clamp(18px,3vw,36px)] z-[8] grid h-11 w-11 place-items-center rounded-full border border-[rgb(184_216_255_/_32%)] bg-[rgb(8_20_38_/_78%)] text-white shadow-[0_12px_30px_rgb(0_0_0_/_28%)] backdrop-blur-[14px] transition-colors hover:border-ice hover:bg-[rgb(29_55_86_/_88%)] max-[520px]:right-4 max-[520px]:bottom-4 max-[520px]:h-10 max-[520px]:w-10"
+        type="button"
+        :aria-label="en ? 'Back to top' : '回到顶部'"
+        :title="en ? 'Back to top' : '回到顶部'"
+        :initial="{ opacity: 0, y: 8, scale: 0.94 }"
+        :animate="{ opacity: 1, y: 0, scale: 1 }"
+        :exit="{ opacity: 0, y: 8, scale: 0.94 }"
+        :whileHover="{ y: -2 }"
+        :whilePress="{ scale: 0.95 }"
+        :transition="{ duration: motionDuration, ease: 'easeOut' }"
+        @click="backToTop"
+      >
+        <ArrowUp class="h-[17px] w-[17px]" aria-hidden="true" />
+      </m.button>
+    </AnimatePresence>
+  </LazyMotion>
 </template>
-
-<style scoped>
-.back-top {
-  position: fixed;
-  right: clamp(18px, 3vw, 42px);
-  bottom: clamp(18px, 3vw, 36px);
-  z-index: 8;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid rgb(184 216 255 / 32%);
-  border-radius: 50%;
-  color: var(--white);
-  background: rgb(8 20 38 / 78%);
-  box-shadow: 0 12px 30px rgb(0 0 0 / 28%);
-  backdrop-filter: blur(14px);
-  transition:
-    background 0.2s,
-    border-color 0.2s,
-    transform 0.2s;
-}
-.back-top:hover {
-  border-color: var(--blue);
-  background: rgb(29 55 86 / 88%);
-  transform: translateY(-2px);
-}
-.back-top svg {
-  width: 17px;
-  height: 17px;
-}
-.back-top-enter-active,
-.back-top-leave-active {
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-.back-top-enter-from,
-.back-top-leave-to {
-  opacity: 0;
-  transform: translateY(8px);
-}
-@media (max-width: 520px) {
-  .back-top {
-    right: 16px;
-    bottom: 16px;
-    width: 40px;
-    height: 40px;
-  }
-}
-</style>
