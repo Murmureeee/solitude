@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, ArrowUp } from '@lucide/vue'
+import { ArrowUpRight } from '@lucide/vue'
 import { github, assets } from '../content'
 import BrandLink from './BrandLink.vue'
 defineProps<{ en: boolean }>()
@@ -30,7 +30,6 @@ defineProps<{ en: boolean }>()
     >
       <BrandLink />
       <small class="text-mist">© {{ new Date().getFullYear() }} Murmure</small>
-      <RouterLink to="/" class="link">{{ en ? 'Back to top' : '回到顶部' }}<ArrowUp /></RouterLink>
     </footer>
   </section>
 </template>

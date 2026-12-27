@@ -4,7 +4,7 @@ import { useEventListener, useTitle, useTimeoutFn } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import { useSite } from './store'
-import { showPanel, closePanel, router } from './router'
+import { showPanel, router } from './router'
 import type { Tool } from './content'
 import SiteHeader from './components/SiteHeader.vue'
 import HeroSection from './components/HeroSection.vue'
@@ -14,7 +14,7 @@ import AboutSection from './components/AboutSection.vue'
 import ImmersiveMode from './components/ImmersiveMode.vue'
 import ModalShell from './components/ModalShell.vue'
 import ProjectDetail from './components/ProjectDetail.vue'
-import SearchPage from './components/SearchPage.vue'
+import BackToTop from './components/BackToTop.vue'
 
 const DevTools = defineAsyncComponent(() => import('./components/DevTools.vue'))
 const Resources = defineAsyncComponent(() => import('./components/Resources.vue'))
@@ -23,7 +23,6 @@ const { en, sound, scene, timer } = storeToRefs(site)
 const route = useRoute()
 const panel = computed(() => route.meta.panel)
 const labPage = computed(() => route.name === 'lab')
-const searchPage = computed(() => route.name === 'search')
 const resourcesPage = computed(() => route.name === 'resources')
 const toolPage = computed(() => ['json', 'time', 'regex', 'uuid'].includes(String(route.name)))
 const currentTool = computed<Tool>(() => (toolPage.value ? (route.name as Tool) : 'json'))
@@ -37,8 +36,9 @@ function alertCompletion() {
   completed.value = true
   clearNotice()
 }
-function selectToolEntry(id: string) {
-  if (id === 'focus') showPanel('focus')
+function selectMenuEntry(id: string) {
+  if (id === 'lab') void router.push({ name: 'lab' })
+  else if (id === 'focus') showPanel('focus')
   else if (id === 'resources') void router.push({ name: 'resources' })
   else void router.push({ name: 'json' })
 }
@@ -56,8 +56,6 @@ const title = computed(() => {
       return en.value ? 'Developer tools' : '开发工具'
     case 'resources':
       return en.value ? 'Notes & stack' : '笔记与技术栈'
-    case 'search':
-      return en.value ? 'Quick access' : '快捷搜索'
     case 'focus':
       return en.value ? 'Focus timer' : '专注计时'
     case 'scenery':
@@ -75,12 +73,6 @@ watchEffect((cleanup) => {
 })
 useEventListener(window, 'keydown', (e) => {
   if (e.defaultPrevented || e.isComposing || document.querySelector('.universe.expanded')) return
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault()
-    if (panel.value === 'search') closePanel()
-    else showPanel('search')
-    return
-  }
   if (e.altKey || e.metaKey || e.ctrlKey || e.target instanceof HTMLCanvasElement) return
   if (immersive.value || (!panel.value && window.scrollY < innerHeight * 0.5)) {
     if (e.key === 'ArrowRight') site.step(1)
@@ -94,15 +86,11 @@ useEventListener(window, 'keydown', (e) => {
     :sound
     @audio="site.toggleAudio"
     @language="site.toggleLanguage"
-    @search="showPanel('search')"
-    @tools="selectToolEntry"
+    @menu="selectMenuEntry"
   />
   <main>
     <template v-if="labPage">
       <StarLab :en />
-    </template>
-    <template v-else-if="searchPage">
-      <SearchPage :en />
     </template>
     <template v-else-if="toolPage">
       <section class="wrap section utility-page" aria-labelledby="utility-heading">
@@ -147,9 +135,10 @@ useEventListener(window, 'keydown', (e) => {
       <AboutSection :en />
     </template>
   </main>
+  <BackToTop :en />
   <ImmersiveMode @complete="alertCompletion" :active="immersive" :focus="panel === 'focus'" />
   <ModalShell
-    v-if="panel && !immersive && !searchPage && !toolPage && !resourcesPage"
+    v-if="panel && !immersive && !toolPage && !resourcesPage"
     :key="['json', 'time', 'regex', 'uuid'].includes(panel) ? 'tools' : panel"
     :title
     :wide="panel === 'pilot' || panel === 'resources'"

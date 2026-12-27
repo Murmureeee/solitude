@@ -15,7 +15,6 @@ const paths: Record<Panel, string> = {
   uuid: '/lab/uuid',
   focus: '/lab/focus',
   scenery: '/scenery',
-  search: '/search',
   resources: '/resources',
 }
 // Hash routes keep deep links usable on static hosts with no rewrite configuration.

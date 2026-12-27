@@ -164,6 +164,5 @@ export type Section = (typeof navigation)[number]['id'] | typeof labNavigation.i
 export type Project = (typeof projects)[number]['id']
 export type ProjectCategory = (typeof projects)[number]['category']
 export type Tool = 'json' | 'time' | 'regex' | 'uuid'
-export type Panel = Project | Tool | 'search' | 'focus' | 'scenery' | 'resources'
+export type Panel = Project | Tool | 'focus' | 'scenery' | 'resources'
 export const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-export const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'

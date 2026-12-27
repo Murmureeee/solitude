@@ -1,32 +1,48 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { X, Wrench, Timer, Braces, BookOpen } from '@lucide/vue'
+import { Menu, X, FlaskConical, Timer, Braces, BookOpen } from '@lucide/vue'
 
 const { en } = defineProps<{ en: boolean }>()
 const emit = defineEmits<{ select: [id: string] }>()
 const open = shallowRef(false)
 const root = useTemplateRef('root')
-const items = computed(
+const groups = computed(
   () =>
     [
       {
-        id: 'focus',
-        title: en ? 'Focus timer' : '专注计时',
-        detail: en ? '15–60 minutes' : '15–60 分钟',
-        icon: Timer,
+        title: en ? 'Experiment' : '实验',
+        items: [
+          {
+            id: 'lab',
+            title: en ? 'Stardust lab' : '星尘实验室',
+            detail: en ? 'Particle rendering' : '粒子渲染实验',
+            icon: FlaskConical,
+          },
+        ],
       },
       {
-        id: 'json',
-        title: en ? 'Developer tools' : '开发工具',
-        detail: en ? 'JSON, Unix time, Regex and UUID' : 'JSON、时间戳、Regex 和 UUID',
-        icon: Braces,
-      },
-      {
-        id: 'resources',
-        title: en ? 'Notes and resources' : '笔记与资源',
-        detail: en ? 'Notes, stack and official docs' : '笔记、技术栈与官方文档',
-        icon: BookOpen,
+        title: en ? 'Tools' : '工具',
+        items: [
+          {
+            id: 'focus',
+            title: en ? 'Focus timer' : '专注计时',
+            detail: en ? '15–60 minutes' : '15–60 分钟',
+            icon: Timer,
+          },
+          {
+            id: 'json',
+            title: en ? 'Developer tools' : '开发工具',
+            detail: en ? 'JSON, Unix time, Regex and UUID' : 'JSON、时间戳、Regex 和 UUID',
+            icon: Braces,
+          },
+          {
+            id: 'resources',
+            title: en ? 'Notes and resources' : '笔记与资源',
+            detail: en ? 'Notes, stack and official docs' : '笔记、技术栈与官方文档',
+            icon: BookOpen,
+          },
+        ],
       },
     ] as const,
 )
@@ -49,31 +65,33 @@ useEventListener(window, 'keydown', (event) => {
     <button
       class="tools-trigger"
       type="button"
-      :aria-label="en ? 'Open tools menu' : '打开工具菜单'"
+      :aria-label="en ? 'Open menu' : '打开菜单'"
       :aria-expanded="open"
       aria-haspopup="menu"
       @click="open = !open"
     >
       <X v-if="open" aria-hidden="true" />
-      <Wrench v-else aria-hidden="true" />
-      <span>{{ en ? 'Tools' : '工具' }}</span>
+      <Menu v-else aria-hidden="true" />
+      <span>{{ en ? 'Menu' : '菜单' }}</span>
     </button>
-    <div v-if="open" class="tools-popover" role="menu" :aria-label="en ? 'Tools menu' : '工具菜单'">
-      <p class="tools-label">{{ en ? 'Utilities' : '实用工具' }}</p>
-      <button
-        v-for="item in items"
-        :key="item.id"
-        class="tools-item"
-        type="button"
-        role="menuitem"
-        @click="select(item.id)"
-      >
-        <component :is="item.icon" aria-hidden="true" />
-        <span>
-          <strong>{{ item.title }}</strong>
-          <small>{{ item.detail }}</small>
-        </span>
-      </button>
+    <div v-if="open" class="tools-popover" role="menu" :aria-label="en ? 'Menu' : '菜单'">
+      <div v-for="group in groups" :key="group.title" class="tools-group">
+        <p class="tools-label">{{ group.title }}</p>
+        <button
+          v-for="item in group.items"
+          :key="item.id"
+          class="tools-item"
+          type="button"
+          role="menuitem"
+          @click="select(item.id)"
+        >
+          <component :is="item.icon" aria-hidden="true" />
+          <span>
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.detail }}</small>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -122,6 +140,11 @@ useEventListener(window, 'keydown', (event) => {
   background: rgb(7 17 33 / 96%);
   box-shadow: 0 18px 60px rgb(0 0 0 / 38%);
   backdrop-filter: blur(22px);
+}
+.tools-group + .tools-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
 .tools-label {
   padding: 5px 10px 7px;
