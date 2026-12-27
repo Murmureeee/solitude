@@ -61,9 +61,9 @@ useEventListener(window, 'keydown', (event) => {
 </script>
 
 <template>
-  <div ref="root" class="tools-menu">
+  <div ref="root" class="relative z-[4]">
     <button
-      class="tools-trigger"
+      class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10"
       type="button"
       :aria-label="en ? 'Open menu' : '打开菜单'"
       :aria-expanded="open"
@@ -73,113 +73,39 @@ useEventListener(window, 'keydown', (event) => {
       <X v-if="open" aria-hidden="true" />
       <Menu v-else aria-hidden="true" />
     </button>
-    <div v-if="open" class="tools-popover" role="menu" :aria-label="en ? 'Menu' : '菜单'">
-      <div v-for="group in groups" :key="group.title" class="tools-group">
-        <p class="tools-label">{{ group.title }}</p>
+    <div
+      v-if="open"
+      class="absolute right-0 top-[calc(100%+10px)] w-[min(300px,calc(100vw-2*var(--gutter)))] rounded-2xl border border-hairline bg-[rgb(7_17_33_/_96%)] p-2.5 shadow-[0_18px_60px_rgb(0_0_0_/_38%)] backdrop-blur-[22px] max-[740px]:fixed max-[740px]:right-[var(--gutter)] max-[740px]:top-[74px]"
+      role="menu"
+      :aria-label="en ? 'Menu' : '菜单'"
+    >
+      <div
+        v-for="(group, groupIndex) in groups"
+        :key="group.title"
+        :class="groupIndex > 0 ? 'mt-2 border-t border-hairline pt-2' : ''"
+      >
+        <p class="px-2.5 pb-1.5 pt-1 text-[10px] uppercase tracking-[0.12em] text-mist">
+          {{ group.title }}
+        </p>
         <button
           v-for="item in group.items"
           :key="item.id"
-          class="tools-item"
+          class="flex w-full items-center gap-[11px] rounded-[10px] px-2.5 py-[11px] text-left transition-colors hover:bg-white/[8%] focus-visible:bg-white/[8%]"
           type="button"
           role="menuitem"
           @click="select(item.id)"
         >
-          <component :is="item.icon" aria-hidden="true" />
-          <span>
-            <strong>{{ item.title }}</strong>
-            <small>{{ item.detail }}</small>
+          <component
+            :is="item.icon"
+            class="h-[17px] w-[17px] shrink-0 text-ice"
+            aria-hidden="true"
+          />
+          <span class="grid gap-[3px]">
+            <strong class="text-[13px] font-medium">{{ item.title }}</strong>
+            <small class="text-[11px] text-mist">{{ item.detail }}</small>
           </span>
         </button>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.tools-menu {
-  position: relative;
-  z-index: 4;
-}
-.tools-trigger {
-  display: inline-flex;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--white);
-  flex: none;
-  transition: background 0.25s;
-}
-.tools-trigger:hover {
-  background: rgb(255 255 255 / 10%);
-}
-.tools-trigger svg {
-  width: 20px;
-  height: 20px;
-}
-.tools-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: min(300px, calc(100vw - 2 * var(--gutter)));
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgb(7 17 33 / 96%);
-  box-shadow: 0 18px 60px rgb(0 0 0 / 38%);
-  backdrop-filter: blur(22px);
-}
-.tools-group + .tools-group {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.tools-label {
-  padding: 5px 10px 7px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.tools-item {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 10px;
-  border-radius: 10px;
-  text-align: left;
-  transition: background 0.2s;
-}
-.tools-item:hover,
-.tools-item:focus-visible {
-  background: rgb(255 255 255 / 8%);
-}
-.tools-item > svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
-  color: var(--blue);
-}
-.tools-item > span {
-  display: grid;
-  gap: 3px;
-}
-.tools-item strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-.tools-item small {
-  color: var(--muted);
-  font-size: 11px;
-}
-@media (max-width: 740px) {
-  .tools-popover {
-    position: fixed;
-    top: 74px;
-    right: var(--gutter);
-  }
-}
-</style>
